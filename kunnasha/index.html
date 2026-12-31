@@ -451,13 +451,13 @@ const CARDS={ink:['المداد','1A2B3C','','F2E8D6','CBC5B8','E3C185','','',''
 const cardCol=()=>{const k=get('card','');return CARDS[k]?k:({day:'sand',night:'ink',wine:'wine'})[theme()]||'ink'};
 const cardSw=k=>`<div class="opts csw" role="group" aria-label="لون البطاقة">${Object.entries(CARDS).map(([q,v])=>`<button class="sw ${q===k?'on':''}" data-a="ccol" data-v="${q}" aria-pressed="${q===k}" aria-label="${v[0]}"><span style="background:#${v[1]};border-color:#${v[5]}"></span>${v[0]}</button>`).join('')}</div>`;
 let sh={},bname='faida.png',purls=[];
-const shOpt=()=>({t:true,w:true,b:true,...get('shr',{})});
+const shOpt=()=>({t:true,w:true,b:true,s:true,...get('shr',{})});
 /* القائل ثم الكتاب: إن كان القائل غير المؤلف بُيّن من نقله */
 function shBy(x){const o=shOpt(),who=(sh.who||'').trim(),same=norm(who)===norm(x.speaker||''),shown=o.w&&who;const sm=/ملخ/.test(x.ref||'')?' (ملخّصة)':'';
  const tail=x.speaker&&!(shown&&same)?(x.by||x.nb||shown?`، نقله ${x.speaker}`:`، ${x.speaker}`):'';
- return{title:o.t?(sh.title||'').trim():'',who:o.w?who:'',book:o.b&&x.source?x.source+tail:'',sm,ref:o.b?[ad(x.part),ad(x.ref)].filter(Boolean).join('، '):''}}
+ return{sign:o.s,title:o.t?(sh.title||'').trim():'',who:o.w?who:'',book:o.b&&x.source?x.source+tail:'',sm,ref:o.b?[ad(x.part),ad(x.ref)].filter(Boolean).join('، '):''}}
 function shCtl(){const e=$('#shc');if(!e)return;const o=shOpt();$('#shm').innerHTML=[['img','بطاقة صورة'],['pdf','نشر كمقال PDF']].map(([k,v])=>`<button class="chip ${(k==='pdf')===!!sh.pdf?'on':''}" data-a="shm" data-v="${k}" aria-pressed="${(k==='pdf')===!!sh.pdf}">${v}</button>`).join('');
- e.innerHTML=cardSw(cardCol())+`<h3>ما يظهر</h3><div class="opts">${[['t','العنوان'],['w','القائل'],['b','الكتاب']].map(([k,v])=>`<button class="chip ${o[k]?'on':''}" data-a="sht" data-v="${k}" aria-pressed="${o[k]}">${o[k]?'✓ ':''}${v}</button>`).join('')}</div>${o.t?`<label>العنوان<input class="in" data-sh="title" value="${esc(sh.title)}" placeholder="بلا عنوان" autocomplete="off"></label>`:''}${o.w?`<label>القائل<input class="in" data-sh="who" value="${esc(sh.who)}" autocomplete="off"></label>`:''}`}
+ e.innerHTML=cardSw(cardCol())+`<h3>ما يظهر</h3><div class="opts">${[['t','العنوان'],['w','القائل'],['b','الكتاب'],['s','التوقيع']].map(([k,v])=>`<button class="chip ${o[k]?'on':''}" data-a="sht" data-v="${k}" aria-pressed="${o[k]}">${o[k]?'✓ ':''}${v}</button>`).join('')}</div>${o.t?`<label>العنوان<input class="in" data-sh="title" value="${esc(sh.title)}" placeholder="بلا عنوان" autocomplete="off"></label>`:''}${o.w?`<label>القائل<input class="in" data-sh="who" value="${esc(sh.who)}" autocomplete="off"></label>`:''}`}
 const cFill=(g,d,x,y,k,col,a=1)=>{g.save();g.globalAlpha=a;g.translate(x,y);g.scale(k,k);g.fillStyle=col;g.fill(new Path2D(d),'evenodd');g.restore()};
 /* الشعار مع الاسم، من ملف الهوية كما هو */
 function cName(g,x,y,h,col){const lg=new DOMParser().parseFromString(LOGO_NAME,'text/html').querySelector('svg'),lk=h/258.3;g.save();g.translate(x,y);g.scale(lk,lk);g.translate(6,6);g.fillStyle=col;
@@ -485,7 +485,7 @@ function cardPng(x,m,p,F){const W=1080,cw=840,R=W/2+cw/2,c=document.createElemen
  if(x.sura){g.fillStyle=p[4];ay.forEach(l=>{y+=fs;cLine(g,l,R,y,cw,'c');y+=fs});g.textAlign='center';g.fillStyle=p[3];g.font=F.u(30);y+=30;g.fillText(`سورة ${x.sura}${x.ayah?'، الآية '+ad(x.ayah):''}`,W/2,y);y+=70}
  g.fillStyle=p[2];ls.forEach(l=>{y+=fs*.92;cLine(g,l,R,y,cw,'c');y+=fs*.93});
  cFill(g,TAIL,W/2+130,y+34,260/400,p[4]);y+=112;by.forEach(([l,col,h])=>{g.fillStyle=col;cLine(g,l,R,y,cw,'c');y+=h});
- g.textAlign='right';g.fillStyle=p[4];g.font=F.d(40);g.fillText('كُنّاشة العُمر',W-90,120);cName(g,90,H-168,78,p[8]);
+ g.textAlign='right';g.fillStyle=p[4];g.font=F.d(40);g.fillText('كُنّاشة العُمر',W-90,120);if(m.sign)cName(g,90,H-168,78,p[8]);
  return new Promise((r,no)=>c.toBlob(b=>b?r(b):no(),'image/png'))}
 /* المقال: صفحات A4 بهوية الموقع، ثم ملف PDF */
 async function artPdf(x,m,p,F,fresh){const W=1654,H=2339,M=190,cw=W-2*M,R=W-M,PAPER='#FCF8F0',INK='#1A2B3C',AC=cardCol()==='wine'?'#782B32':'#7F571B',BOT=H-260;
@@ -505,7 +505,7 @@ async function artPdf(x,m,p,F,fresh){const W=1654,H=2339,M=190,cw=W-2*M,R=W-M,PA
   if(!n){g.fillStyle=p[0];g.fillRect(0,0,W,hh);g.save();g.beginPath();g.rect(0,0,W,hh);g.clip();const k=Math.max(2.1,hh/215);cFill(g,LOGO,-70*k,hh/2-110*k,k,p[8],.09);g.restore();g.textAlign='right';g.fillStyle=p[4];g.font=F.d(44);g.fillText('كُنّاشة العُمر',R,125);let y=250;g.fillStyle=p[2];tl.forEach(l=>{cLine(g,l,R,y,cw,'r');y+=112});if(m.who){g.fillStyle=p[4];cLine(g,cLines(g,m.who,F.u(42),F.q(42),cw)[0],R,y+6,cw,'r')}}
   best.pg[n].forEach(([i,y])=>i.d(y+(i.lh||i.h)/2));
   if(n===best.pg.length-1){let y=best.y+30;cFill(g,TAIL,W/2+150,y,300/400,AC);y+=95;for(const[l,col,h]of src){g.fillStyle=col;cLine(g,l,R,y,cw,'c');y+=h}}
-  g.fillStyle=AC;g.globalAlpha=.35;g.fillRect(M,H-190,cw,2);g.globalAlpha=1;cName(g,M,H-160,74,INK);if(best.pg.length>1){g.textAlign='right';g.fillStyle='#5A6570';g.font=F.u(32);g.fillText(`${nf(n+1)} من ${nf(best.pg.length)}`,R,H-122)}
+  if(m.sign||best.pg.length>1){g.fillStyle=AC;g.globalAlpha=.35;g.fillRect(M,H-190,cw,2);g.globalAlpha=1}if(m.sign)cName(g,M,H-160,74,INK);if(best.pg.length>1){g.textAlign='right';g.fillStyle='#5A6570';g.font=F.u(32);g.fillText(`${nf(n+1)} من ${nf(best.pg.length)}`,R,H-122)}
   imgs.push(await new Promise((r,no)=>c.toBlob(b=>b?r(b):no(),'image/jpeg',.9)))}
  c.width=c.height=0;return{imgs,pdf:await mkPdf(imgs,W,H,m.title||x.source||'فائدة')}}
 async function mkPdf(imgs,w,h,title){const E=new TextEncoder(),out=[],off=[];let n=0;const put=b=>{if(typeof b==='string')b=E.encode(b);out.push(b);n+=b.length},ob=(i,f)=>{off[i]=n;put(i+' 0 obj\n');f();put('\nendobj\n')};
