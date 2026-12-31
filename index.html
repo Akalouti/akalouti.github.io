@@ -153,6 +153,7 @@ const PHOTO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYF
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 $$('.me').forEach(i=>i.src=PHOTO);
 const P=[
+['fa-feather','كُنّاشة الفوائد',['موقع عربي مجاني تجمع فيه فوائدك من الكتب والدروس والمحاضرات، وتعود إليها متى شئت.','يرتّب الفوائد على أقسام العلوم ورفوف الكتب، وفيه صفحة لتدبر القرآن، وأخرى للمراجعة، وبحث ومفضلة ومشاركة.','النسخة المنشورة عامة وللعرض، ولكل أحد أن يجعل منها نسخة باسمه بمساعدة الذكاء الاصطناعي.'],'تطوير المواقع,الذكاء الاصطناعي التوليدي,Claude','https://kunnasha-fawaid.github.io','افتح الكُنّاشة'],
 ['fa-table-list','قالب المتابعة التربوية الرقمي (برنامج أجيال الثانوي)',['نظام Google Sheets عربي (RTL) متكامل لمتابعة الطلاب تربوياً وتنفيذياً.','يضم 10 صفحات للدفعات (3 ظاهرة قابلة للتعديل السنوي و7 مخفية)، ويرتبط تلقائياً بملف التقييم والاستبانات لحساب الترتيب العام ونسبة التفاعل بتدرج ألوان مريح بصرياً.','يتضمن سجل قرارات تراكمي، وإسناداً للطلاب على المشرفين، مع نسخة عامة فارغة قابلة لإعادة الاستخدام.'],'Google Sheets,هندسة الأوامر,Claude & Gemini'],
 ['fa-book-quran','مساعد إدارة بيانات الحلقات القرآنية والمجمعات',['نظام رقمي ذكي لإدارة ومتابعة طلاب الحلقات والمجمعات القرآنية (الحفظ، المراجعة، الحضور والغياب، والتسميع اليومي والأسبوعي).','يتيح تسجيل الأوجه والصفحات، وحساب نسب الإنجاز وتوليد تقارير دورية لإدارة المجمع وأولياء الأمور تلقائياً، مما يختصر وقت المعلم والمشرف ويرفع دقة المتابعة.'],'Google Sheets,الذكاء الاصطناعي التوليدي,أتمتة التقارير'],
 ['fa-film','مقطع الموشن جرافيك الإحصائي (16 أسبوعاً)',['إعداد وهيكلة سكريبت ومونتاج إحصائي يوثّق مخرجات برنامج أجيال خلال 16 أسبوعاً (32 يوماً، ورحلة المدينة المنورة لمدة 5 أيام، وطلعة الرافعية) بخط ثمانية وبأسلوب بصري نقي بدون موسيقى.'],'الذكاء الاصطناعي التوليدي,تخطيط الموشن جرافيك,هيكلة البيانات'],
@@ -160,7 +161,7 @@ const P=[
 ['fa-folder-tree','أتمتة قوائم الترتيب وأرشفة البرامج',['بناء هيكلية مجلدات «أرشفة برنامج أجيال الثانوي» على Google Drive، وأتمتة إعادة احتساب قوائم الترتيب والتسليمات وإبراز الحالات المطلوبة آلياً.'],'Google Drive,Gemini,أتمتة التقارير']];
 const tags=a=>'<div class="tags">'+a.map(t=>`<span class="tag">${t}</span>`).join('')+'</div>';
 const open=h=>{$('#body').innerHTML=h;dlg.showModal()};
-P.forEach(([ic,t,d,tools])=>{const b=document.createElement('button');b.className='card proj';b.innerHTML=`<i class="fas ${ic}"></i><h3>${t}</h3><span class="mu">عرض التفاصيل</span>`;b.onclick=()=>open(`<h3 class="g">${t}</h3><ul>${d.map(x=>`<li>${x}</li>`).join('')}</ul>${tags(tools.split(','))}`);$('#pg').append(b)});
+P.forEach(([ic,t,d,tools,u,ul])=>{const b=document.createElement('button');b.className='card proj';b.innerHTML=`<i class="fas ${ic}"></i><h3>${t}</h3><span class="mu">عرض التفاصيل</span>`;b.onclick=()=>open(`<h3 class="g">${t}</h3><ul>${d.map(x=>`<li>${x}</li>`).join('')}</ul>${tags(tools.split(','))}${u?`<a class="btn green" style="margin-top:18px" href="${u}" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square"></i>${ul}</a>`:''}`);$('#pg').append(b)});
 
 function chips(box,list,cb){list.forEach(([k,l],i)=>{const b=document.createElement('button');b.type='button';b.className='tag'+(i?'':' on');b.textContent=l;b.setAttribute('aria-pressed',!i);b.onclick=()=>{[...box.children].forEach(c=>{c.classList.toggle('on',c==b);c.setAttribute('aria-pressed',c==b)});cb(k)};box.append(b)})}
 
