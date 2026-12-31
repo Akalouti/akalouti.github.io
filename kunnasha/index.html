@@ -151,6 +151,7 @@ textarea.in{font-family:var(--ft);line-height:1.9;min-height:130px;resize:vertic
 .read .src{justify-content:center;margin-top:24px}
 .rb{display:flex;justify-content:space-between;align-items:center;padding:4px 12px}
 [data-page=review] .fab{display:none}
+.ft{margin-top:56px;padding-top:20px;text-align:center;font-size:.94rem;color:var(--mu)}
 /* لمعة الكلمة: مرة واحدة، من اليمين إلى اليسار، ثم يثبت اللون. للكلمات فقط، ولا توضع على الشعار */
 :root{--sl:#F2E8D6}.day{--sl:#D8AC62}.wine{--sl:#E3C185}
 .shine{display:inline-block;padding:.3em .08em;margin:-.3em -.08em;color:var(--gold);background:linear-gradient(100deg,var(--gold) 42%,var(--sl) 50%,var(--gold) 58%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
@@ -184,6 +185,7 @@ textarea.in{font-family:var(--ft);line-height:1.9;min-height:130px;resize:vertic
 <header class="top"><div class="wrap"><a class="brand" href="#/"></a><nav aria-label="التنقل"></nav>
 <a class="ib" href="#/search" aria-label="البحث"></a><button class="ib aa" data-a="look" aria-label="المظهر: الألوان والخط">Aa</button></div></header>
 <main class="wrap" id="app"></main>
+<footer class="wrap ft">© <span id="yr">٢٠٢٦</span> عبدالله الكالوتي. جميع الحقوق محفوظة.</footer>
 <button class="fab" data-a="add">+ فائدة</button>
 <div class="tabs" role="navigation" aria-label="التنقل السريع"></div>
 <div id="layer"></div>
@@ -478,6 +480,7 @@ document.addEventListener('change',e=>{if(e.target.id==='sc'){sc=e.target.value;
 function cover(){const c=$('#cover');c.className='';c.hidden=false;c.innerHTML=`<div class="lf"><svg class="mk" viewBox="-2 -22.3 265.8 252.3" aria-hidden="true"><defs><mask id="pen" maskUnits="userSpaceOnUse" x="-40" y="-60" width="350" height="330"><path class="w" pathLength="1" style="--t:.75s;--d:.25s" d="M252 122C224 74 168 94 173 132C175 146 184 152 196 160"/><path class="w" pathLength="1" style="--t:1.05s;--d:.95s;stroke-width:42" d="M264 134C214 152 204 158 176 184C148 209 112 211 78 211C34 211 7 194 6 138"/><path fill="#000" d="M124.1 192.4L145.9 182.4L118 138L92 148Z"/><path class="w" pathLength="1" style="--t:1.15s;--d:2.05s" d="M262 -6L62 80L136 200"/></mask></defs><path mask="url(#pen)" fill-rule="evenodd" d="${LOGO}"/></svg><div class="tx" tabindex="-1"><h1>كُنّاشة <span class="shine go">العُمر</span></h1><p>فوائد الكتب والدروس والمحاضرات</p><p class="by">قيّدها عبدالله بن زياد الكالوتي</p><button>افتح الكُنّاشة</button></div></div>`;document.body.style.overflow='hidden';const go=()=>{c.classList.add('open');document.body.style.overflow='';setTimeout(()=>{c.hidden=true;c.innerHTML='';shines()},1350)};c.onclick=go;c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '||e.key==='Escape'){e.preventDefault();go()}};$('.tx',c).focus({preventScroll:true});setTimeout(()=>$('.mk>path',c)?.removeAttribute('mask'),matchMedia('(prefers-reduced-motion:reduce)').matches?0:3260)}
 let py=0;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-py)>8){$('.fab')?.classList.toggle('hid',y>py&&y>120);py=y}},{passive:true});
 /* ---------- start ---------- */
+{const y=new Date().getFullYear();if(y>2026)$('#yr').textContent=ad('2026')+' - '+ad(y)}
 $('.brand').innerHTML=LOGO_NAME;$('.brand').setAttribute('aria-label','عبدالله الكالوتي، كُنّاشة العُمر، الرئيسية');$('a.ib').innerHTML=ic('search');if(RO)$('.fab').remove();
 build();render();
 let seen=1;try{seen=sessionStorage.getItem('kn.c');sessionStorage.setItem('kn.c','1')}catch(e){}if(!seen&&!location.hash.replace(/^#\/?/,''))cover();
