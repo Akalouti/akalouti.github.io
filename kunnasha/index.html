@@ -265,7 +265,8 @@ const fontsReady=(async()=>{const el=document.getElementById('pk');if(!el)return
 /* ---------- data ---------- */
 let sheet=SNAP?SNAP.items:get('cache',[]), local=RO?[]:get('local',[]), over=RO?{}:get('over',{}), lessons=SNAP?SNAP.lessons||[]:get('lessons',[]),fav=new Set(SNAP?SNAP.fav:get('fav',[])), rev=get('rev',{}), intro=SNAP?SNAP.intro:get('intro',{});
 let items=[],sources=new Map(),tags=new Map(),byId=new Map(),status=SNAP?'snap':'load',lastSync=get('sync',0);
-const srcKey=x=>x.source?norm(x.source)+'|'+norm(x.speaker):(x.type==='تأملات وخواطر'?'~تأملاتي':'~');
+/* الكتاب رفٌّ واحد وإن اختلف القائل */
+const srcKey=x=>x.source?norm(x.source)+(x.type==='كتاب'?'':'|'+norm(x.speaker)):(x.type==='تأملات وخواطر'?'~تأملاتي':'~');
 function build(){items=[...sheet,...local].map(x=>over[x.id]?{...x,...over[x.id]}:x).filter(x=>!x.del);
  items.forEach(x=>{x.k=srcKey(x);x.n=norm([x.text,x.source,x.part,x.speaker,x.heading,x.ayahText,(x.topics||[]).join(' '),x.sura?'سورة '+x.sura:''].join(' '))});
  sources=new Map();tags=new Map();byId=new Map();
@@ -442,8 +443,12 @@ function readUI(){let e=$('.read');if(!e){e=document.createElement('div');e.clas
 function turn(d){const n=ri+d;if(n>=0&&n<rl.length){ri=n;readUI()}}
 function closeRead(){$('.read')?.remove();if(!layer.innerHTML)document.body.style.overflow=''}
 /* ---------- image card ---------- */
-let blob=null;
-async function imgCard(x){sheetUI('بطاقة الفائدة','<p class="mu" id="ib">جارٍ تجهيز البطاقة…</p>');await fontsReady;const p=pal(),cs=getComputedStyle(document.documentElement),ff=k=>cs.getPropertyValue(k).trim();try{await Promise.all([document.fonts.load(`40px ${ff('--ft')}`,'فائدة'),document.fonts.load(`700 40px ${ff('--fd')}`,'فائدة'),document.fonts.load("40px 'Amiri Quran'",'ٱلم')])}catch(e){}
+let blob=null,ibx=null,ibn=0;
+/* ألوان البطاقة: الخلفية، _، النص، المصدر، الزخرفة، _، _، _، الشعار */
+const CARDS={ink:['المداد','1A2B3C','','F2E8D6','CBC5B8','E3C185','','','','E3C185'],sand:['الرمل','EADCC0','','1A2B3C','414E5A','7F571B','','','','1A2B3C'],gold:['الذهبي','E3C185','','1A2B3C','33404D','1A2B3C','','','','1A2B3C'],wine:['الخمري','782B32','','F2E8D6','E6D3BE','E3C185','','','','E3C185'],deep:['البني','7F571B','','F2E8D6','F2E8D6','F2E8D6','','','','F2E8D6']};
+const cardCol=()=>{const k=get('card','');return CARDS[k]?k:({day:'sand',night:'ink',wine:'wine'})[theme()]||'ink'};
+const cardSw=k=>`<div class="opts csw" role="group" aria-label="لون البطاقة">${Object.entries(CARDS).map(([q,v])=>`<button class="sw ${q===k?'on':''}" data-a="ccol" data-v="${q}" aria-pressed="${q===k}" aria-label="${v[0]}"><span style="background:#${v[1]};border-color:#${v[5]}"></span>${v[0]}</button>`).join('')}</div>`;
+async function imgCard(x,again){ibx=x;const run=++ibn,ck=cardCol();if(!again)sheetUI('بطاقة الفائدة','<p class="mu" id="ib">جارٍ تجهيز البطاقة…</p>');await fontsReady;const p=CARDS[ck].slice(1).map(v=>'#'+v),cs=getComputedStyle(document.documentElement),ff=k=>cs.getPropertyValue(k).trim();try{await Promise.all([document.fonts.load(`40px ${ff('--ft')}`,'فائدة'),document.fonts.load(`700 40px ${ff('--fd')}`,'فائدة'),document.fonts.load("40px 'Amiri Quran'",'ٱلم')])}catch(e){}
  const W=1080,c=document.createElement('canvas'),g=c.getContext('2d');const wrap=(t,f,w)=>{g.font=f;const out=[];for(const l of plain(t).split('\n')){if(!l.trim())continue;let b='';for(const q of l.split(' ')){const n=b?b+' '+q:q;if(b&&g.measureText(n).width>w){out.push(b);b=q}else b=n}out.push(b)}return out};
  const verse=poem(x.text),raw=verse?x.text.split('\n').flatMap(l=>l.split('***').map(s=>s.trim())).join('\n'):x.text;
  const line=l=>{if(!iq&&!l.includes('﴿')){g.fillText(l,W/2,y);return}const seg=[];for(const t of l.split(/(﴿|﴾)/)){if(!t)continue;if(t==='﴿')iq=true;const f=iq?`${fs}px ${ff('--fq')}`:`${fs}px ${ff('--ft')}`;const z=seg[seg.length-1];if(z&&z[1]===f)z[0]+=t;else seg.push([t,f]);if(t==='﴾')iq=false}let w=0;for(const z of seg){g.font=z[1];z[2]=g.measureText(z[0]).width;w+=z[2]}let px=W/2+w/2;g.textAlign='right';for(const z of seg){g.font=z[1];g.fillText(z[0],px,y);px-=z[2]}g.textAlign='center';g.font=`${fs}px ${ff('--ft')}`};
@@ -459,8 +464,8 @@ async function imgCard(x){sheetUI('بطاقة الفائدة','<p class="mu" id=
  g.textAlign='right';g.fillStyle=p[4];g.font=`700 40px ${ff('--fd')}`;g.fillText('كُنّاشة العُمر',W-90,120);
  /* الشعار مع الاسم أسفل اليسار، من ملف الهوية كما هو */
  const lg=new DOMParser().parseFromString(LOGO_NAME,'text/html').querySelector('svg'),lk=78/258.3;g.save();g.translate(90,H-90-78);g.scale(lk,lk);g.translate(6,6);g.fillStyle=p[8];
- for(const e of lg.children){g.save();const m=(e.getAttribute('transform')||'').match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)(?: scale\(([\d.]+)\))?/);if(m){g.translate(+m[1],+m[2]);if(m[3])g.scale(+m[3],+m[3])}if(e.tagName.toLowerCase()==='rect'){g.globalAlpha=.55;g.fillRect(+e.getAttribute('x'),+e.getAttribute('y'),+e.getAttribute('width'),+e.getAttribute('height'))}else g.fill(new Path2D(e.getAttribute('d')),'evenodd');g.restore()}g.restore();
- blob=await new Promise(r=>c.toBlob(r,'image/png'));const e=$('#ib');if(!e)return;const u=URL.createObjectURL(blob);e.outerHTML=`<img src="${u}" alt="بطاقة الفائدة" style="width:100%;max-height:58vh;object-fit:contain"><div class="row"><button class="btn" data-a="shr">مشاركة</button><a class="btn g" href="${u}" download="faida.png">حفظ الصورة</a></div>`}
+ for(const e of lg.children){g.save();const m=(e.getAttribute('transform')||'').match(/translate\(([-\d.]+)[ ,]+([-\d.]+)\)(?: scale\(([\d.]+)\))?/);if(m){g.translate(+m[1],+m[2]);if(m[3])g.scale(+m[3],+m[3])}if(e.tagName.toLowerCase()==='rect'){g.globalAlpha=.55;g.fillRect(+e.getAttribute('x'),+e.getAttribute('y'),+e.getAttribute('width'),+e.getAttribute('height'))}else g.fill(new Path2D(e.getAttribute('d')),e.getAttribute('fill-rule')||'nonzero');g.restore()}g.restore();
+ blob=await new Promise(r=>c.toBlob(r,'image/png'));const e=$('#ib');if(!e||run!==ibn)return;const u=URL.createObjectURL(blob);e.outerHTML=`<div id="ib"><img src="${u}" alt="بطاقة الفائدة" style="width:100%;max-height:50vh;object-fit:contain">${cardSw(ck)}<div class="row"><button class="btn" data-a="shr">مشاركة</button><a class="btn g" href="${u}" download="faida.png">حفظ الصورة</a></div></div>`}
 async function shareFile(f){if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return true}catch(e){return e.name==='AbortError'}}return false}
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove()}
 async function snapshot(){const d={items:items.map(({k,n,sk,...o})=>o),fav:[...fav],lessons,intro,look:L,date:today()};const s='<script id="snap" type="application/json">'+JSON.stringify(d).replace(/</g,'\\u003c')+'<\/script>';
@@ -483,6 +488,7 @@ const A={
  rok:e=>review(e.dataset.id,1),rno:e=>review(e.dataset.id,0),snap:snapshot,
  cpall:async()=>toast(await copy(ctx.map((x,i)=>`${i+1}. ${full(x)}`).join('\n\n'))?'نُسخت كل الفوائد':'تعذّر النسخ'),
  ask:async()=>{const t=`سؤالي: ${sq.trim()}\n\nأجب من فوائدي التالية وحدها، بالعربية:\n- ابدأ بما ورد في فوائدي، مع رقم كل فائدة ومصدرها.\n- ثم ضع ما تستنبطه أنت تحت عنوان مستقل «استنباط»، ولا تخلطه بالمنقول.\n- إن لم تكفِ الفوائد فقل ذلك صراحة.\n- لا تكتب نص آية أو حديث من ذاكرتك.\n\nفوائدي:\n\n${ctx.slice(0,80).map((x,i)=>`[${i+1}] ${full(x)}`).join('\n\n')}`;const w=window.open('about:blank','_blank');const ok=await copy(t);if(w){w.opener=null;w.location='https://claude.ai/new'}else location.href='https://claude.ai/new';toast(ok?'نُسخ السؤال مع الفوائد، الصقه في Claude':'تعذّر النسخ')},
+ ccol:e=>{set('card',e.dataset.v);imgCard(ibx,true)},
  shr:async()=>{if(!await shareFile(new File([blob],'faida.png',{type:'image/png'}))){dl(blob,'faida.png')}},
  del:e=>{e.outerHTML=`<div class="note">هل تحذف هذه الفائدة؟${e.dataset.id[0]==='s'?' ستختفي من هذا الجهاز، وتبقى في الجدول.':' لا يمكن استرجاعها.'}</div><div class="two" style="margin-top:12px"><button class="btn danger" data-a="del2" data-id="${esc(e.dataset.id)}">نعم، احذف</button><button class="btn g" data-a="close">تراجع</button></div>`;$('[data-a=del2]').scrollIntoView({block:'center'})},
  del2:e=>{const id=e.dataset.id;if(id[0]==='s')over[id]={...over[id],del:1};else local=local.filter(x=>x.id!==id);fav.delete(id);set('fav',[...fav]);saveLocal();build();closeSheet();render(true);toast('حُذفت الفائدة')},
