@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>خطّ العبارة | عبدالله الكالوتي</title>
-<meta name="description" content="اكتب عبارة فتخرج صورة: خلفية جوال أو واتساب أو قصة أو منشور.">
+<meta name="description" content="اكتب عبارة فتخرج صورة: خلفية جوال أو واتساب أو قصة أو منشور، بألوان متعددة.">
 <meta property="og:title" content="خطّ العبارة"><meta property="og:description" content="اكتب عبارة فتخرج صورة.">
 <meta property="og:image" content="https://akalouti.github.io/ibara/icon-512.png"><meta property="og:url" content="https://akalouti.github.io/ibara/">
 <meta name="theme-color" content="#1A2B3C"><meta name="apple-mobile-web-app-title" content="خطّ العبارة"><meta name="apple-mobile-web-app-capable" content="yes">
@@ -51,6 +51,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px;margin:0}
 .act{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .act button{min-height:50px;border:1.5px solid var(--gold);border-radius:3px;background:none;color:var(--gold);cursor:pointer;font-weight:700}
 .act .p{background:var(--gold);color:var(--ink)}
+#cus{margin-top:12px;border:1.5px solid #E3C18566;border-radius:3px;padding:14px}.pk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pk label{display:grid;gap:6px;justify-items:center;cursor:pointer;font-size:15px}.pk input{width:100%;height:52px;padding:0;border:1.5px solid #fff6;border-radius:3px;background:none;cursor:pointer}.pk input::-webkit-color-swatch-wrapper{padding:0}.pk input::-webkit-color-swatch{border:0;border-radius:2px}#csay{margin:10px 0 0;font-size:15px}#csay:empty{display:none}#cfit{margin-top:8px;min-height:44px;background:none;border:0;color:var(--gold);cursor:pointer;padding:0;font-size:15px;text-align:start}
 [hidden]{display:none!important}
 #own{border-top:1px solid #E3C18533;padding-top:14px}#ownb,#open{min-height:44px;background:none;border:0;color:var(--gold);cursor:pointer;padding:0 4px;font-size:15px}#open{border:1.5px solid var(--gold);border-radius:3px;padding:0 20px;font-weight:700}.ow{display:grid;grid-template-columns:1fr auto;gap:10px}#code{width:100%;background:var(--sand);color:var(--ink);border:0;border-radius:3px;padding:10px 14px;font-size:18px;direction:ltr}#osay{margin:6px 0 0;font-size:15px}
 #say{min-height:26px;margin:0;font-size:15px}
@@ -61,7 +62,10 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px;margin:0}
 <div class="act"><button type="button" class="p" id="save">احفظ الصورة</button><button type="button" id="mix">تصميم مختلف</button></div>
 <p id="say" role="status"></p>
 <fieldset><legend>المقاس</legend><div class="row" id="size"></div></fieldset>
-<fieldset><legend>اللون</legend><div class="row" id="color"></div></fieldset>
+<fieldset><legend>ألوان الهوية</legend><div class="row" id="color"></div></fieldset>
+<fieldset><legend>ألوان إضافية</legend><div class="row" id="color2"></div>
+<div id="cus" hidden><div class="pk"><label><input type="color" id="cbg">الخلفية</label><label><input type="color" id="ctx">النص</label><label><input type="color" id="cmk">الزخرفة</label></div>
+<p id="csay" role="status"></p><button type="button" id="cfit">اختر لي نصًا وزخرفة يناسبان الخلفية</button></div></fieldset>
 <fieldset><legend>الشكل</legend><div class="row" id="shape"></div></fieldset>
 <div class="two"><div><label class="t" for="scale">حجم الخط</label><input type="range" id="scale" min="0.6" max="1.4" step="0.05" value="1"></div><label class="sw"><input type="checkbox" id="sign" checked> التوقيع</label></div>
 <div id="own"><button type="button" id="ownb">لصاحب الموقع</button>
@@ -77,7 +81,15 @@ async function loadFonts(){for(const [n,s] of Object.entries(PACK)){try{const b=
 try{await Promise.race([document.fonts.load('40px Amiri','ﷺٱ'),new Promise(r=>setTimeout(r,2500))])}catch(e){}}
 // رسم الصورة: كل المقاسات والألوان والأشكال من هنا
 const INK='#1A2B3C',SAND='#EADCC0',GOLD='#E3C185',DEEP='#7F571B',CREAM='#F2E8D6',WINE='#782B32';
-const COLORS={ink:{n:'المداد',bg:INK,tx:CREAM,mk:GOLD},sand:{n:'الرمل',bg:SAND,tx:INK,mk:INK,ac:DEEP},gold:{n:'الذهبي',bg:GOLD,tx:INK,mk:INK},wine:{n:'الخمري',bg:WINE,tx:CREAM,mk:GOLD},deep:{n:'الذهبي الغامق',bg:DEEP,tx:CREAM,mk:CREAM}};
+const COLORS={ink:{n:'المداد',bg:INK,tx:CREAM,mk:GOLD},sand:{n:'الرمل',bg:SAND,tx:INK,mk:INK,ac:DEEP},gold:{n:'الذهبي',bg:GOLD,tx:INK,mk:INK},wine:{n:'الخمري',bg:WINE,tx:CREAM,mk:GOLD},deep:{n:'الذهبي الغامق',bg:DEEP,tx:CREAM,mk:CREAM},
+// ألوان إضافية خارج الهوية (x)، ثم لون يختاره المستعمل
+ivory:{x:1,n:'العاجي',bg:'#FAF5EB',tx:'#1A2B3C',mk:'#8A6A35'},coal:{x:1,n:'الفحمي',bg:'#242529',tx:'#F1EDE4',mk:'#C6C2B8'},palm:{x:1,n:'النخيل',bg:'#2C4636',tx:'#F3EBDA',mk:'#D9C48D'},emerald:{x:1,n:'الزمردي',bg:'#0F4F4A',tx:'#F1EEE2',mk:'#9FD3C1'},sage:{x:1,n:'المريمية',bg:'#CBD3BE',tx:'#26352A',mk:'#47604B'},sky:{x:1,n:'السماوي',bg:'#CFE0EA',tx:'#17324A',mk:'#2F6187'},sea:{x:1,n:'البحري',bg:'#1D4F73',tx:'#F0EFE6',mk:'#A9D0E4'},violet:{x:1,n:'البنفسجي',bg:'#3E3158',tx:'#F2ECF3',mk:'#CDB8E3'},lavender:{x:1,n:'الخزامى',bg:'#DAD2E6',tx:'#31274A',mk:'#5F4A86'},rose:{x:1,n:'الوردي',bg:'#EBCFC9',tx:'#4B2229',mk:'#8E3F4B'},clay:{x:1,n:'الطيني',bg:'#9C4A2F',tx:'#FFF2E4',mk:'#FBD3A6'},
+custom:{x:1,n:'لون من اختيارك',bg:'#24506B',tx:'#F2E8D6',mk:'#E3C185'}};
+// التباين بين لونين، ولون نص وزخرفة يناسبان أي خلفية
+const lum=h=>{const v=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(q=>q<=.04045?q/12.92:((q+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return(Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const pick=(bg,a)=>a.reduce((p,q)=>con(bg,q)>con(bg,p)?q:p);
+const suit=bg=>({bg,tx:con(bg,CREAM)>=con(bg,INK)?con(bg,CREAM)>=4.5?CREAM:'#FFFFFF':con(bg,INK)>=4.5?INK:'#0E1822',mk:con(bg,GOLD)>=4.2?GOLD:con(bg,DEEP)>=4.2?DEEP:lum(bg)<.18?'#FFFFFF':'#0E1822'});
 const SHAPES={big:'الشعار الكبير',dunes:'الكثبان',tails:'إطار الذيل',marks:'نقش الشعار',plain:'فراغ هادئ'};
 const SIZES={iphone:{n:'خلفية آيفون',w:1320,h:2868},whats:{n:'خلفية واتساب',w:1320,h:2868},story:{n:'قصة',w:1080,h:1920},post:{n:'منشور',w:1080,h:1350},square:{n:'مربع',w:1080,h:1080},avatar:{n:'صورة حساب: الشعار والاسم',w:1080,h:1080}};
 const TAIL='M0 14C-90 20 -300 26 -400 0C-300 38 -110 44 -16 42Z',DUNE='M0 6C-60 22 -220 34 -400 0C-230 46 -50 40 0 6Z';
@@ -130,17 +142,20 @@ try{Object.assign(S,JSON.parse(localStorage.getItem(STORE)||'{}'))}catch(e){}
 if(!SIZES[S.size])S.size='iphone';if(!COLORS[S.color])S.color='ink';if(!SHAPES[S.shape])S.shape='big';
 $('logo').innerHTML='<path fill-rule="evenodd" d="'+ART.main+'"/>';
 const chips=(id,o,f)=>{$(id).innerHTML=Object.entries(o).map(([k,v])=>`<label><input type="radio" name="${id}" value="${k}"><span>${f(v)}</span></label>`).join('')};
-chips('size',SIZES,v=>v.n);chips('color',COLORS,v=>`<i style="background:${v.bg}"></i>${v.n}`);chips('shape',SHAPES,v=>v);
+chips('size',SIZES,v=>v.n);const cchip=(id,x)=>{$(id).innerHTML=Object.entries(COLORS).filter(([k,v])=>!!v.x===x).map(([k,v])=>`<label><input type="radio" name="color" value="${k}"><span><i style="background:${k==='custom'?'conic-gradient(#C0392B,#E3C185,#3F7D4E,#2F6187,#5F4A86,#C0392B)':v.bg}"></i>${v.n}</span></label>`).join('')};cchip('color',false);cchip('color2',true);
+if(S.cus&&['bg','tx','mk'].every(k=>/^#[0-9a-f]{6}$/i.test(S.cus[k])))Object.assign(COLORS.custom,S.cus);
+const cuss=()=>{const C=COLORS.custom;$('cus').hidden=S.color!=='custom';$('cbg').value=C.bg;$('ctx').value=C.tx;$('cmk').value=C.mk;$('csay').textContent=con(C.bg,C.tx)<3?'لون النص قريب من الخلفية، وقد تصعب قراءته.':'';S.cus={bg:C.bg,tx:C.tx,mk:C.mk}};chips('shape',SHAPES,v=>v);
 let OPEN=false;const CK='kalouti-ibara-code';
 const cv=document.createElement('canvas');let blob=null,url='',tm=0,run=0;
-function show(){for(const k of['text','source','scale'])if($(k).value!==String(S[k]))$(k).value=S[k];$('sign').checked=S.sign;for(const k of['size','color','shape'])document.querySelector(`input[name=${k}][value=${S[k]}]`).checked=true;lock()}
+function show(){for(const k of['text','source','scale'])if($(k).value!==String(S[k]))$(k).value=S[k];$('sign').checked=S.sign;for(const k of['size','color','shape'])document.querySelector(`input[name=${k}][value=${S[k]}]`).checked=true;cuss();lock()}
 const lock=()=>{const a=S.size==='avatar';for(const k of['text','source'])$(k).parentNode.hidden=a;$('shape').parentNode.hidden=a;$('scale').closest('.two').hidden=a;$('sign').closest('label').hidden=!OPEN;document.querySelector('input[name=size][value=avatar]').parentNode.hidden=!OPEN};
 function draw(){lock();const id=++run;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}
   render(cv,{...S,size:!OPEN&&S.size==='avatar'?'square':S.size,sign:OPEN&&S.sign,scale:+S.scale});cv.toBlob(b=>{if(id!==run||!b)return;blob=b;const old=url;url=URL.createObjectURL(b);$('out').src=url;$('out').alt=S.text?'صورة فيها: '+S.text:'خلفية بلا نص';if(old)setTimeout(()=>URL.revokeObjectURL(old),4000)},'image/png')}
 const later=()=>{clearTimeout(tm);tm=setTimeout(draw,220)};
 $('f').addEventListener('submit',e=>e.preventDefault());
-$('f').addEventListener('input',e=>{const t=e.target;if(t.type==='radio')S[t.name]=t.value;else if(t.type==='checkbox')S.sign=t.checked;else S[t.id]=t.value;$('say').textContent='';later()});
-$('mix').onclick=()=>{const c=Object.keys(COLORS),h=Object.keys(SHAPES),was=S.color+S.shape;do{S.color=c[Math.random()*c.length|0];S.shape=S.size==='avatar'?S.shape:h[Math.random()*h.length|0]}while(S.color+S.shape===was);show();draw()};
+$('f').addEventListener('input',e=>{const t=e.target;if(t.type==='color'){const C=COLORS.custom,k=t.id.slice(1);if(k==='bg'&&!S.cman)Object.assign(C,suit(t.value));else{C[k]=t.value;if(k!=='bg')S.cman=true}cuss();return later()}if(t.type==='radio'){S[t.name]=t.value;if(t.name==='color')cuss()}else if(t.type==='checkbox')S.sign=t.checked;else S[t.id]=t.value;$('say').textContent='';later()});
+$('cfit').onclick=()=>{S.cman=false;Object.assign(COLORS.custom,suit(COLORS.custom.bg));cuss();draw()};
+$('mix').onclick=()=>{const c=Object.keys(COLORS).filter(k=>k!=='custom'),h=Object.keys(SHAPES),was=S.color+S.shape;do{S.color=c[Math.random()*c.length|0];S.shape=S.size==='avatar'?S.shape:h[Math.random()*h.length|0]}while(S.color+S.shape===was);show();draw()};
 let dl=null;const ready=self.claude?.use?claude.use('downloads').then(d=>dl=d).catch(()=>null):Promise.resolve(null);
 $('save').onclick=async()=>{const say=t=>$('say').textContent=t;if(!blob)return;
   // خارج Claude: قائمة المشاركة على الجوال، والتنزيل المباشر على الحاسوب
