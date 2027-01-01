@@ -151,7 +151,7 @@ textarea.in{font-family:var(--ft);line-height:1.9;min-height:130px;resize:vertic
 /* read */
 .read{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);animation:fd .25s}
 .read .frame{flex:1;margin:4px 14px;overflow:hidden;padding:10px;display:flex}
-.read .in2{overflow:auto;flex:1;display:flex;flex-direction:column;padding:24px 10px}
+.rt{display:flex}.rt .on{color:var(--gold)}.rt .on .ic{fill:currentColor}.read .in2{overflow:auto;flex:1;display:flex;flex-direction:column;padding:24px 10px}
 .read .in2>div{margin:auto 0;animation:fd .4s}
 .read .txt{font-size:calc(1.5rem*var(--fs));text-align:center;line-height:2}
 .read .src{justify-content:center;margin-top:24px}
@@ -611,7 +611,7 @@ function importJ(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.pa
 /* ---------- reading mode ---------- */
 let rl=[],ri=0;
 function readUI(){let e=$('.read');if(!e){e=document.createElement('div');e.className='read';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','وضع القراءة');document.body.append(e);document.body.style.overflow='hidden';let sx=0;e.addEventListener('touchstart',v=>sx=v.touches[0].clientX,{passive:true});e.addEventListener('touchend',v=>{const d=v.changedTouches[0].clientX-sx;if(Math.abs(d)>60)turn(d>0?1:-1)},{passive:true})}
- const x=rl[ri];e.innerHTML=`<div class="rb"><button class="ib" data-a="rx" aria-label="إغلاق">${ic('x')}</button><span class="mu">${nf(ri+1)} من ${nf(rl.length)}</span><button class="ib" data-a="rimg" aria-label="بطاقة صورة">${ic('img')}</button></div><div class="frame"><div class="in2"><div>${ayahBox(x)}${body(x.text)}${tail}<div class="src">${esc(srcLine(x))||esc(x.type)}</div></div></div></div><div class="rb"><button class="btn g" data-a="rp" ${ri?'':'disabled'}>السابقة</button><button class="btn g" data-a="rn" ${ri<rl.length-1?'':'disabled'}>التالية</button></div>`;$('[data-a=rx]',e).focus({preventScroll:true})}
+ const x=rl[ri];e.innerHTML=`<div class="rb"><button class="ib" data-a="rx" aria-label="إغلاق">${ic('x')}</button><span class="mu">${nf(ri+1)} من ${nf(rl.length)}</span><span class="rt"><button class="ib ${fav.has(x.id)?'on':''}" data-a="rfav" aria-pressed="${fav.has(x.id)}" aria-label="المفضلة">${ic('star')}</button><button class="ib" data-a="rimg" aria-label="بطاقة صورة">${ic('img')}</button></span></div><div class="frame"><div class="in2"><div>${ayahBox(x)}${body(x.text)}${tail}<div class="src">${esc(srcLine(x))||esc(x.type)}</div></div></div></div><div class="rb"><button class="btn g" data-a="rp" ${ri?'':'disabled'}>السابقة</button><button class="btn g" data-a="rn" ${ri<rl.length-1?'':'disabled'}>التالية</button></div>`;$('[data-a=rx]',e).focus({preventScroll:true})}
 function turn(d){const n=ri+d;if(n>=0&&n<rl.length){ri=n;readUI()}}
 function closeRead(){$('.read')?.remove();if(!layer.innerHTML)document.body.style.overflow=''}
 /* ---------- image card ---------- */
@@ -697,6 +697,7 @@ const A={
  nav:e=>{const same=e.getAttribute('href')===location.hash;if(same)closeSheet()},cov:()=>{closeSheet();cover()},sync:()=>{closeSheet();sync(true)},
  th:e=>{L[e.dataset.k]=e.dataset.v;setLook();const s=$('.sheet').scrollTop;lookUI();$('.sheet').scrollTop=s},
  fs:e=>{L.fs=Math.min(1.5,Math.max(.85,+(L.fs+.08*e.dataset.v).toFixed(2)));setLook()},
+ rfav:e=>{const x=rl[ri];A.fav(e,x);document.querySelectorAll('[data-a=fav]').forEach(b=>{if(b.closest('[data-id]')?.dataset.id===x.id){const on=fav.has(x.id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}})},
  fav:(e,x)=>{fav.has(x.id)?fav.delete(x.id):fav.add(x.id);if(!RO)set('fav',[...fav]);const on=fav.has(x.id);e.classList.toggle('on',on);e.setAttribute('aria-pressed',on);toast(on?'أضيفت إلى المفضلة':'أزيلت من المفضلة')},
  copy:async(e,x)=>toast(await copy(full(x))?'نُسخت الفائدة':'تعذّر النسخ'),img:(e,x)=>imgCard(x),edit:(e,x)=>form(x),
  read:(e,x)=>{rl=ctx.some(y=>y.id===x.id)?ctx:newest();ri=Math.max(0,rl.findIndex(y=>y.id===x.id));readUI()},rx:closeRead,rn:()=>turn(1),rp:()=>turn(-1),rimg:()=>imgCard(rl[ri]),
