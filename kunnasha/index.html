@@ -171,7 +171,7 @@ textarea.in{font-family:var(--ft);line-height:1.9;min-height:130px;resize:vertic
 .fx-page .cat,.fx-page .chip,.fx-page .btn,.fx-page .bk,.fx-page .card,.fx-page .tabs a,.fx-page .tabs button{transition:transform .18s cubic-bezier(.2,.9,.3,1.3)}
 .fx-page .cat:active,.fx-page .bk:active{transform:scale(.955)}.fx-page .chip:active,.fx-page .btn:active,.fx-page .tabs a:active,.fx-page .tabs button:active{transform:scale(.92)}
 #app.pf,#app.pb{overflow-x:clip}#app.pf>*{animation:pgf .42s cubic-bezier(.2,.75,.25,1)}#app.pb>*{animation:pgb .42s cubic-bezier(.2,.75,.25,1)}@keyframes pgf{from{opacity:0;transform:translateX(-64px)}}@keyframes pgb{from{opacity:0;transform:translateX(64px)}}
-.fx-ink .ph .tail{animation:ink .85s .18s cubic-bezier(.45,.05,.35,1) backwards}@keyframes ink{from{clip-path:inset(-10% 0 -10% 100%)}to{clip-path:inset(-10% 0 -10% 0)}}
+.sw .ph .tail{animation:none!important}.fx-ink .ph .tail{animation:ink .85s .18s cubic-bezier(.45,.05,.35,1) backwards}@keyframes ink{from{clip-path:inset(-10% 0 -10% 100%)}to{clip-path:inset(-10% 0 -10% 0)}}
 .fx-ink [data-a=fav],.fx-ink [data-a=rfav]{position:relative}.fx-ink [data-a=fav].on .ic,.fx-ink [data-a=rfav].on .ic{animation:stp .5s cubic-bezier(.2,1.6,.4,1)}@keyframes stp{from{transform:scale(.4) rotate(-50deg)}}
 
 .dke{position:absolute;top:4px;left:4px;color:var(--gold)}.dke .ic{width:19px;height:19px}.dkh{display:flex;justify-content:space-between;align-items:center;gap:8px}.dkh button{padding:0 14px;min-height:46px}.dkh button:disabled{opacity:.35}
@@ -605,7 +605,7 @@ function importJ(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw 0;const j=JSON.pa
 /* ---------- reading mode ---------- */
 /* من دُرّة اليوم: الدرّة أولًا، ثم كل الفوائد بترتيب عشوائي جديد كل مرة، بلا تكرار */
 let rl=[],ri=0,rz=false;const mix=x=>{const a=items.filter(y=>y.id!==x.id&&(y.text||'').trim());for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return [x,...a]};
-function readUI(){let e=$('.read');if(!e){e=document.createElement('div');e.className='read';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','وضع القراءة');document.body.append(e);document.body.style.overflow='hidden';let sx=0;e.addEventListener('touchstart',v=>sx=v.touches[0].clientX,{passive:true});e.addEventListener('touchend',v=>{const d=v.changedTouches[0].clientX-sx;if(Math.abs(d)>60)turn(d>0?1:-1)},{passive:true})}
+function readUI(){let e=$('.read');if(!e){e=document.createElement('div');e.className='read';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','وضع القراءة');document.body.append(e);document.body.style.overflow='hidden';let sx=0;e.addEventListener('touchstart',v=>sx=v.touches[0].clientX,{passive:true});e.addEventListener('touchend',v=>{const d=v.changedTouches[0].clientX-sx;if(Math.abs(d)>60&&!edge(sx))turn(d>0?1:-1)},{passive:true})}
  const x=rl[ri];e.innerHTML=`<div class="rb"><button class="ib" data-a="rx" aria-label="إغلاق">${ic('x')}</button><span class="mu">${rz?(ri?'تصفّح عشوائي':'دُرّة اليوم'):nf(ri+1)+' من '+nf(rl.length)}</span><span class="rt"><button class="ib ${fav.has(x.id)?'on':''}" data-a="rfav" aria-pressed="${fav.has(x.id)}" aria-label="المفضلة">${ic('star')}</button><button class="ib" data-a="fix" aria-label="تعديل الفائدة">${ic('edit')}</button><button class="ib" data-a="rimg" aria-label="بطاقة صورة">${ic('img')}</button></span></div><div class="frame"><div class="in2"><div>${ayahBox(x)}${body(x.text)}${tail}<div class="src">${esc(srcLine(x))||esc(x.type)}</div></div></div></div><div class="rb"><button class="btn g" data-a="rp" ${ri?'':'disabled'}>السابقة</button><button class="btn g" data-a="rn" ${ri<rl.length-1?'':'disabled'}>التالية</button></div>`;$('[data-a=rx]',e).focus({preventScroll:true})}
 function turn(d){const n=ri+d;if(n>=0&&n<rl.length){ri=n;readUI()}}
 function closeRead(){$('.read')?.remove();if(!layer.innerHTML)document.body.style.overflow=''}
@@ -750,15 +750,23 @@ function dkGo(f,step){if(f._b)return;if(step<0&&!dki){f.style.transition='transf
  setTimeout(()=>{f.dataset.id=n.id;f.innerHTML=durIn(n);ctx=[n];f.style.transition='none';f.style.height='auto';const h2=f.offsetHeight;f.style.height=h+'px';f.style.transform='translateY(10px) scale(.965)';f.style.opacity=1;f.offsetHeight;f.style.transition='transform .34s cubic-bezier(.2,.8,.3,1),height .34s';f.style.transform='';f.style.height=h2+'px';setTimeout(()=>{f.style.cssText='';f._b=0},380)},rmo.matches?0:300)}
 /* سحب الأوراق */
 let dg=null,dgEnd=0;
-document.addEventListener('pointerdown',e=>{const f=e.target.closest('.deck .frame');if(f&&!e.target.closest('button'))dg={k:'c',f,x0:e.clientX,y0:e.clientY}});
+document.addEventListener('pointerdown',e=>{const f=e.target.closest('.deck .frame');if(f&&!edge(e.clientX)&&!e.target.closest('button'))dg={k:'c',f,x0:e.clientX,y0:e.clientY}});
 document.addEventListener('pointermove',e=>{if(!dg)return;const d=e.clientX-dg.x0;if(!dg.on){if(Math.abs(d)<7)return;if(Math.abs(e.clientY-dg.y0)>Math.abs(d)){if(dg.k==='c')dg=null;return}dg.on=1}
  {dg.d=d;dg.f.style.transition='none';dg.f.style.transform=`translateX(${d}px) rotate(${d/26}deg)`}});
 const dgUp=()=>{if(!dg)return;const g=dg;dg=null;if(g.on)dgEnd=Date.now();if(g.on){if(Math.abs(g.d)>70)dkGo(g.f,Math.sign(g.d));else{g.f.style.transition='transform .4s cubic-bezier(.2,1.5,.4,1)';g.f.style.transform=''}}};
 document.addEventListener('pointerup',dgUp);document.addEventListener('pointercancel',dgUp);
 addEventListener('click',e=>{if(Date.now()-dgEnd<250){e.preventDefault();e.stopImmediatePropagation()}},true);
 /* الصفحات كالأوراق: الجديدة تدخل من اليسار فوق السابقة، وفي العودة تنسحب فتظهر التي تحتها */
-let bk=0,pgT;addEventListener('click',e=>{bk=e.target.closest?.('.back')?1:0},true);
-function pageGo(f){const b=bk,R=document.documentElement;bk=0;if(!FX.page||rmo.matches)return f();
+let bk=0,pgT,ck=0;addEventListener('click',e=>{bk=e.target.closest?.('.back')?1:0;ck=Date.now()},true);
+/* السحب من الحافة وزر الرجوع: للجهاز حركته، فلا نزيد عليها، وتعود الصفحة إلى موضعها */
+let ua=0;addEventListener('popstate',e=>{ua=e.hasUAVisualTransition?1:0});
+const sY=new Map();try{history.scrollRestoration='manual'}catch(e){}
+addEventListener('scroll',()=>{if(location.hash===lastH)sY.set(lastH,scrollY)},{passive:true});
+const edge=x=>x<32||x>innerWidth-32;
+function pageGo(f){const b=bk,R=document.documentElement,own=!ua&&Date.now()-ck<1200;bk=ck=ua=0;
+ if(!own){R.classList.add('sw');if(PGL)try{PGL.skipTransition()}catch(e){}R.classList.remove('vf','vb');app.classList.remove('pf','pb');f();scrollTo(0,sY.get(location.hash)||0);return}
+ const g=f;f=()=>{R.classList.remove('sw');g()};
+ if(!FX.page||rmo.matches)return f();
  if(document.startViewTransition){R.classList.remove('vf','vb');R.classList.add(b?'vb':'vf');const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(PGL===t)R.classList.remove('vf','vb')});PGL=t;return}
  f();app.classList.remove('pf','pb');app.offsetWidth;app.classList.add(b?'pb':'pf');clearTimeout(pgT);pgT=setTimeout(()=>app.classList.remove('pf','pb'),460)}
 let PGL;
