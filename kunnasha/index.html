@@ -171,7 +171,7 @@ textarea.in{font-family:var(--ft);line-height:1.9;min-height:130px;resize:vertic
 .fx-page .cat,.fx-page .chip,.fx-page .btn,.fx-page .bk,.fx-page .card,.fx-page .tabs a,.fx-page .tabs button{transition:transform .18s cubic-bezier(.2,.9,.3,1.3)}
 .fx-page .cat:active,.fx-page .bk:active{transform:scale(.955)}.fx-page .chip:active,.fx-page .btn:active,.fx-page .tabs a:active,.fx-page .tabs button:active{transform:scale(.92)}
 #app.pf,#app.pb{overflow-x:clip}#app.pf>*{animation:pgf .42s cubic-bezier(.2,.75,.25,1)}#app.pb>*{animation:pgb .42s cubic-bezier(.2,.75,.25,1)}@keyframes pgf{from{opacity:0;transform:translateX(-64px)}}@keyframes pgb{from{opacity:0;transform:translateX(64px)}}
-.sw .ph .tail{animation:none!important}.fx-ink .ph .tail{animation:ink .85s .18s cubic-bezier(.45,.05,.35,1) backwards}@keyframes ink{from{clip-path:inset(-10% 0 -10% 100%)}to{clip-path:inset(-10% 0 -10% 0)}}
+.nav-sw .ph .tail{animation:none!important}.fx-ink .ph .tail{animation:ink .85s .18s cubic-bezier(.45,.05,.35,1) backwards}@keyframes ink{from{clip-path:inset(-10% 0 -10% 100%)}to{clip-path:inset(-10% 0 -10% 0)}}
 .fx-ink [data-a=fav],.fx-ink [data-a=rfav]{position:relative}.fx-ink [data-a=fav].on .ic,.fx-ink [data-a=rfav].on .ic{animation:stp .5s cubic-bezier(.2,1.6,.4,1)}@keyframes stp{from{transform:scale(.4) rotate(-50deg)}}
 
 .dke{position:absolute;top:4px;left:4px;color:var(--gold)}.dke .ic{width:19px;height:19px}.dkh{display:flex;justify-content:space-between;align-items:center;gap:8px}.dkh button{padding:0 14px;min-height:46px}.dkh button:disabled{opacity:.35}
@@ -764,8 +764,8 @@ const sY=new Map();try{history.scrollRestoration='manual'}catch(e){}
 addEventListener('scroll',()=>{if(location.hash===lastH)sY.set(lastH,scrollY)},{passive:true});
 const edge=x=>x<32||x>innerWidth-32;
 function pageGo(f){const b=bk,R=document.documentElement,own=!ua&&Date.now()-ck<1200;bk=ck=ua=0;
- if(!own){R.classList.add('sw');if(PGL)try{PGL.skipTransition()}catch(e){}R.classList.remove('vf','vb');app.classList.remove('pf','pb');f();scrollTo(0,sY.get(location.hash)||0);return}
- const g=f;f=()=>{R.classList.remove('sw');g()};
+ if(!own){R.classList.add('nav-sw');if(PGL)try{PGL.skipTransition()}catch(e){}R.classList.remove('vf','vb');app.classList.remove('pf','pb');f();scrollTo(0,sY.get(location.hash)||0);return}
+ const g=f;f=()=>{R.classList.remove('nav-sw');g()};
  if(!FX.page||rmo.matches)return f();
  if(document.startViewTransition){R.classList.remove('vf','vb');R.classList.add(b?'vb':'vf');const t=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(PGL===t)R.classList.remove('vf','vb')});PGL=t;return}
  f();app.classList.remove('pf','pb');app.offsetWidth;app.classList.add(b?'pb':'pf');clearTimeout(pgT);pgT=setTimeout(()=>app.classList.remove('pf','pb'),460)}
